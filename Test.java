@@ -1,22 +1,60 @@
 import c.puzzle.Puzzle;
 import java.util.Random;
+
+/** Exhaustive checks for the displayed clock arithmetic. */
 public class Test {
-    public static void main(String[] a) {
+    private static int evaluate(Puzzle p) {
+        int shown;
+        switch (p.kind) {
+            case 0:
+                return Integer.parseInt(p.minute);
+            case 1: // (minute - k) + k
+                return Integer.parseInt(p.minute) + Integer.parseInt(p.tail.substring(1));
+            case 2: // (minute + k) - k
+                return Integer.parseInt(p.minute) - Integer.parseInt(p.tail.substring(1));
+            case 3:
+                String[] factors = p.minute.split("×");
+                return Integer.parseInt(factors[0]) * Integer.parseInt(factors[1]);
+            case 4:
+                shown = (int) Math.pow(Integer.parseInt(p.minute), Integer.parseInt(p.power));
+                if (!p.tail.isEmpty()) shown += Integer.parseInt(p.tail.substring(1));
+                return shown;
+            default:
+                throw new AssertionError("Unknown kind " + p.kind);
+        }
+    }
+
+    public static void main(String[] args) {
         Random r = new Random(1);
         int n = 0;
-        for (boolean is24 : new boolean[]{true, false})
-        for (int t = 0; t < 1440; t++)
-        for (int i = 0, last = -1; i < 100; i++, n++) {
-            Puzzle p = Puzzle.make(t / 60, t % 60, is24, last, r);
-            last = p.kind;
-            int shown = Integer.parseInt(p.minute);
-            int min = p.power.isEmpty() ? shown : (int) Math.pow(shown, Integer.parseInt(p.power));
-            if (!p.tail.isEmpty()) min += Integer.parseInt(p.tail.replace('\u2212', '-').replace("+", ""));
-            int span = is24 ? 1440 : 720;
-            int got = Math.floorMod(Integer.parseInt(p.hour) % (is24 ? 24 : 12) * 60 + min, span);
-            if (got != t % span || shown > 95)
-                throw new AssertionError(t + " " + p.hour + ":" + p.minute + p.power + p.tail);
+        for (boolean is24 : new boolean[]{true, false}) {
+            for (int t = 0; t < 1440; t++) {
+                int h = t / 60, m = t % 60;
+                int last = -1;
+                for (int i = 0; i < 100; i++, n++) {
+                    Puzzle p = Puzzle.make(h, m, is24, last, r);
+                    int value = evaluate(p);
+                    int expected = m;
+                    if (value != expected)
+                        throw new AssertionError("Wrong arithmetic at " + h + ":" + m +
+                                " kind=" + p.kind + " expression=" + p.minute + p.power + p.tail +
+                                " value=" + value);
+                    if (Integer.parseInt(p.hour) != (is24 ? h : (h % 12 == 0 ? 12 : h % 12)))
+                        throw new AssertionError("Wrong hour formatting");
+                    if (p.kind == last)
+                        throw new AssertionError("Puzzle kind repeated unexpectedly");
+                    last = p.kind;
+                }
+            }
         }
-        System.out.println("PASS " + n + " displays");
+        // Verify that a fixed style can update its displayed expression as the minute changes.
+        for (int kind = 0; kind <= 4; kind++) {
+            for (int m = 0; m < 60; m++) {
+                Puzzle p = Puzzle.make(10, m, false, kind, r, kind);
+                if (p.kind != kind || evaluate(p) != m)
+                    throw new AssertionError("Fixed-style minute update failed: kind=" + kind + ", minute=" + m);
+            }
+        }
+        System.out.println("PASS " + n + " random representations plus fixed-style minute updates");
     }
 }

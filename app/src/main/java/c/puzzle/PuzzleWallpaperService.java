@@ -44,7 +44,7 @@ public class PuzzleWallpaperService extends WallpaperService {
                     p.setTypeface(Typeface.create(fonts[fi],Typeface.NORMAL));
                     p.setColor(Color.WHITE); p.setTextAlign(Paint.Align.CENTER); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(1f,w/500f));
                     Calendar now=Calendar.getInstance();
-                    String time=String.format(java.util.Locale.getDefault(), "%02d:%02d",now.get(Calendar.HOUR_OF_DAY),now.get(Calendar.MINUTE));
+                    String time=DateFormat.format("hh:mm a", now).toString();
                     float size=Math.min(w*0.22f,h*0.14f); p.setTextSize(size);
                     c.drawText(time,w/2f,h*0.40f,p);
                     p.setStyle(Paint.Style.FILL); p.setAlpha(220); p.setTextSize(size*0.18f);

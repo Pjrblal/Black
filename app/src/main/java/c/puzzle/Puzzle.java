@@ -26,10 +26,12 @@ public class Puzzle {
         for (int k : steps) {
             if (m - k >= 0) all.add(new Puzzle(1, hh, String.valueOf(m - k), "", "+" + k));
         }
+        if (m == 0) all.add(new Puzzle(1, hh, "0", "", "+0"));
         // Subtraction: (minute + k) - k
         for (int k : steps) {
             if (m + k <= 59) all.add(new Puzzle(2, hh, String.valueOf(m + k), "", "\u2212" + k));
         }
+        if (m == 59) all.add(new Puzzle(2, hh, "59", "", "\u22120"));
         // Multiplication: use a non-trivial factor pair when available; otherwise use 1 x minute.
         int a = 1, b = m;
         for (int f = 2; f <= Math.sqrt(Math.max(1, m)); f++) {

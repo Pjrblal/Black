@@ -28,17 +28,29 @@ public class MainActivity extends Activity {
     };
     private final String[] dateNames = {"Distressed", "Bold Sans", "Condensed"};
     private long lastPuzzleChange = System.currentTimeMillis();
+    private int lastMinute = -1;
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             long now = System.currentTimeMillis();
             int interval = Math.max(1, Math.min(30, prefs.getInt("cycleMinutes", 2)));
-            if (puzzle == null || now - lastPuzzleChange >= interval * 60_000L) {
-                Calendar c = Calendar.getInstance();
-                puzzle = Puzzle.make(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false, lastKind, random);
+            Calendar c = Calendar.getInstance();
+            int currentMinute = c.get(Calendar.MINUTE);
+            boolean cycle = puzzle == null || now - lastPuzzleChange >= interval * 60_000L;
+            boolean minuteChanged = lastMinute != currentMinute;
+            if (cycle) {
+                puzzle = Puzzle.make(c.get(Calendar.HOUR_OF_DAY), currentMinute, false, lastKind, random);
                 lastKind = puzzle.kind;
                 lastPuzzleChange = now;
+                lastMinute = currentMinute;
                 refresh();
-            } else if (preview != null) preview.invalidate();
+            } else if (minuteChanged) {
+                // Keep the current puzzle style, but update its numbers to the real current time.
+                puzzle = Puzzle.make(c.get(Calendar.HOUR_OF_DAY), currentMinute, false, lastKind, random, lastKind);
+                lastMinute = currentMinute;
+                refresh();
+            } else if (preview != null) {
+                preview.invalidate();
+            }
             handler.postDelayed(this, 1000);
         }
     };
@@ -234,6 +246,8 @@ public class MainActivity extends Activity {
         puzzle = Puzzle.make(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false,
                 lastKind, random);
         lastKind = puzzle.kind;
+        lastPuzzleChange = System.currentTimeMillis();
+        lastMinute = c.get(Calendar.MINUTE);
         refresh();
     }
     private void refresh() {

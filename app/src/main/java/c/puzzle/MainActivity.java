@@ -7,6 +7,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
+import android.app.WallpaperManager;
+import android.content.ComponentName;
+import android.content.Intent;
 import android.widget.*;
 import java.util.Calendar;
 import java.util.Locale;
@@ -84,7 +87,7 @@ public class MainActivity extends Activity {
         title.setTextColor(Color.WHITE);
         title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
         root.addView(title, new LinearLayout.LayoutParams(-1, dp(44)));
-        root.addView(label("CLOCK DESIGN STUDIO  •  NO WALLPAPER", 10));
+        root.addView(label("CLOCK DESIGN STUDIO  •  TRANSPARENT CLOCK ART", 10));
 
         preview = new ClockPreview();
         preview.setContentDescription("Tap to cycle puzzle clock representations");
@@ -97,6 +100,32 @@ public class MainActivity extends Activity {
         puzzleHint.setTextColor(Color.WHITE);
         puzzleHint.setGravity(Gravity.CENTER);
         root.addView(puzzleHint, new LinearLayout.LayoutParams(-1, dp(34)));
+        Button lockScreen = button("Set clock on Lock Screen");
+        lockScreen.setOnClickListener(v -> {
+            try {
+                Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
+                intent.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    new ComponentName(MainActivity.this, PuzzleWallpaperService.class));
+                startActivity(intent);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "Choose PuzzleClock in Wallpaper settings", Toast.LENGTH_LONG).show();
+            }
+        });
+        root.addView(lockScreen, new LinearLayout.LayoutParams(-1, dp(48)));
+
+        Button interval = button("Puzzle change interval: " + prefs.getInt("cycleMinutes", 2) + " min");
+        interval.setOnClickListener(v -> {
+            final int[] values = {2, 3, 5, 10};
+            final String[] labels = {"Every 2 minutes", "Every 3 minutes", "Every 5 minutes", "Every 10 minutes"};
+            new android.app.AlertDialog.Builder(MainActivity.this)
+                .setTitle("Automatic puzzle change")
+                .setItems(labels, (dialog, which) -> {
+                    prefs.edit().putInt("cycleMinutes", values[which]).apply();
+                    interval.setText("Puzzle change interval: " + values[which] + " min");
+                }).show();
+        });
+        root.addView(interval, new LinearLayout.LayoutParams(-1, dp(44)));
+
 
         root.addView(label("CHANGE CLOCK STYLE", 14));
         selectedLabel = label("", 11);

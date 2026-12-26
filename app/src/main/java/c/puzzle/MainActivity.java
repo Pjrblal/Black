@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
             if(bg!=null) { p.setColor(Color.WHITE); p.setAlpha(255); c.drawBitmap(bg,null,new Rect(0,0,w,h),p); p.setColor(Color.WHITE); c.drawColor(0x55000000); }
             p.setColor(Color.WHITE); p.setTypeface(Typeface.create(fonts[Math.max(0,Math.min(fonts.length-1,prefs.getInt("font",0)))],Typeface.NORMAL));
             p.setTextAlign(Paint.Align.CENTER); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(dp(2));
-            Calendar now=Calendar.getInstance(); String time=String.format(java.util.Locale.getDefault(), "%02d:%02d", now.get(Calendar.HOUR_OF_DAY),now.get(Calendar.MINUTE));
+            Calendar now=Calendar.getInstance(); String time=android.text.format.DateFormat.format("hh:mm a", now).toString();
             float size=Math.min(w*0.22f, h*0.27f); p.setTextSize(size);
             c.drawText(time,w/2f,h*0.48f,p);
             p.setStyle(Paint.Style.FILL); p.setAlpha(210); p.setTextSize(Math.max(dp(12),size*0.16f));

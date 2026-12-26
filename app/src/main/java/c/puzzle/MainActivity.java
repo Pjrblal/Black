@@ -136,6 +136,35 @@ public class MainActivity extends Activity {
         });
         root.addView(interval, new LinearLayout.LayoutParams(-1, dp(44)));
 
+        Button lockOverlay = button(prefs.getBoolean("overlayEnabled", false)
+                ? "Lock-screen clock overlay: ON" : "Enable lock-screen clock overlay");
+        lockOverlay.setOnClickListener(v -> {
+            if (prefs.getBoolean("overlayEnabled", false)) {
+                prefs.edit().putBoolean("overlayEnabled", false).apply();
+                stopService(new android.content.Intent(MainActivity.this, LockScreenClockService.class));
+                lockOverlay.setText("Enable lock-screen clock overlay");
+                Toast.makeText(MainActivity.this, "Lock-screen clock overlay stopped", Toast.LENGTH_SHORT).show();
+            } else {
+                prefs.edit().putBoolean("overlayEnabled", true).apply();
+                if (!android.provider.Settings.canDrawOverlays(MainActivity.this)) {
+                    android.content.Intent permission = new android.content.Intent(
+                            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                            android.net.Uri.parse("package:" + getPackageName()));
+                    startActivity(permission);
+                    Toast.makeText(MainActivity.this,
+                            "Allow PuzzleClock to display over other apps, then return here",
+                            Toast.LENGTH_LONG).show();
+                } else {
+                    startLockOverlay();
+                    lockOverlay.setText("Lock-screen clock overlay: ON");
+                }
+            }
+        });
+        root.addView(lockOverlay, new LinearLayout.LayoutParams(-1, dp(48)));
+        TextView overlayNote = label("Uses a transparent overlay and does not replace your wallpaper. Android/One UI may keep system security screens above overlays, so lock-screen visibility must be checked on this phone.", 10);
+        overlayNote.setTextColor(Color.rgb(230, 190, 130));
+        overlayNote.setPadding(0, dp(5), 0, dp(8));
+        root.addView(overlayNote);
 
         root.addView(label("CHANGE CLOCK STYLE", 14));
         selectedLabel = label("", 11);
@@ -250,6 +279,18 @@ public class MainActivity extends Activity {
         lastMinute = c.get(Calendar.MINUTE);
         refresh();
     }
+    private void startLockOverlay() {
+        android.content.Intent intent = new android.content.Intent(this, LockScreenClockService.class);
+        if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+        else startService(intent);
+    }
+
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        if (prefs != null && prefs.getBoolean("overlayEnabled", false)
+                && android.provider.Settings.canDrawOverlays(this)) startLockOverlay();
+    }
+
     private void refresh() {
         if (preview != null) preview.invalidate();
         if (selectedLabel != null) {

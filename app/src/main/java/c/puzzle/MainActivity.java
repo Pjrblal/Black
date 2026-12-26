@@ -118,7 +118,7 @@ public class MainActivity extends Activity {
         puzzleHint.setTextColor(Color.WHITE);
         puzzleHint.setGravity(Gravity.CENTER);
         root.addView(puzzleHint, new LinearLayout.LayoutParams(-1, dp(34)));
-        TextView lockNote = label("A clock overlay that preserves your personal wallpaper is not supported by this method. This version will not replace your wallpaper.", 11);
+        TextView lockNote = label("The clock overlay uses a transparent layer and does not replace your wallpaper. Lock-screen visibility depends on Android/One UI.", 11);
         lockNote.setTextColor(Color.rgb(230, 190, 130));
         lockNote.setPadding(0, dp(8), 0, dp(8));
         root.addView(lockNote, new LinearLayout.LayoutParams(-1, -2));

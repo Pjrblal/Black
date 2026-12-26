@@ -13,6 +13,11 @@ public class Puzzle {
         return two(is24 ? h24 : (h24 % 12 == 0 ? 12 : h24 % 12));
     }
     public static Puzzle make(int h, int m, boolean is24, int lastKind, Random r) {
+        return make(h, m, is24, lastKind, r, -1);
+    }
+
+    /** Builds a representation; desiredKind keeps the same math style while the time advances. */
+    public static Puzzle make(int h, int m, boolean is24, int lastKind, Random r, int desiredKind) {
         String hh = hour(h, is24);
         List<Puzzle> all = new ArrayList<>();
         all.add(new Puzzle(0, hh, two(m), "", ""));
@@ -51,8 +56,12 @@ public class Puzzle {
             String remainder = m - best == 0 ? "" : "+" + (m - best);
             all.add(new Puzzle(4, hh, String.valueOf(base), String.valueOf(exponent), remainder));
         }
-        // Avoid repeating the same representation family on consecutive changes.
-        if (all.size() > 1) all.removeIf(p -> p.kind == lastKind);
+        // Keep the selected family between minute ticks, or avoid repeating it on a cycle.
+        if (desiredKind >= 0) {
+            all.removeIf(p -> p.kind != desiredKind);
+        } else if (all.size() > 1) {
+            all.removeIf(p -> p.kind == lastKind);
+        }
         return all.get(r.nextInt(all.size()));
     }
 }

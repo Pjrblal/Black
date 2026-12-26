@@ -34,6 +34,7 @@ public class LockScreenClockService extends Service {
     private ClockView clockView;
     private boolean added;
     private int lastMinute = -1;
+    private int lastHour = -1;
     private long lastBucket = -1;
     private Puzzle puzzle;
     private final Random random = new Random();
@@ -43,14 +44,15 @@ public class LockScreenClockService extends Service {
             if (!added || clockView == null) return;
             Calendar now = Calendar.getInstance();
             int minute = now.get(Calendar.MINUTE);
+            int hour24 = now.get(Calendar.HOUR_OF_DAY);
             int interval = Math.max(1, Math.min(10,
                     getSharedPreferences("clock", MODE_PRIVATE).getInt("cycleMinutes", 2)));
             long bucket = System.currentTimeMillis() / (interval * 60_000L);
-            if (puzzle == null || minute != lastMinute || bucket != lastBucket) {
+            if (puzzle == null || minute != lastMinute || hour24 != lastHour || bucket != lastBucket) {
                 int kind = (int)(bucket % 5L);
-                puzzle = Puzzle.make(now.get(Calendar.HOUR_OF_DAY), minute, false,
-                        -1, random, kind);
+                puzzle = Puzzle.make(hour24, minute, false, -1, random, kind);
                 lastMinute = minute;
+                lastHour = hour24;
                 lastBucket = bucket;
             }
             clockView.invalidate();

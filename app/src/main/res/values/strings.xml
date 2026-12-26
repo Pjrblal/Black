@@ -1,1 +1,5 @@
-<resources><string name="app_name">Puzzle Clock</string><string name="wallpaper_description">Custom digital clock wallpaper</string></resources>
+<resources>
+    <string name="app_name">PuzzleClock</string>
+    <string name="wallpaper_description">Custom digital clock wallpaper</string>
+    <string name="puzzle_clock_widget_description">Transparent 12-hour PuzzleClock</string>
+</resources>

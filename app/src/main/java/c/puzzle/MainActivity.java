@@ -7,9 +7,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.View;
-import android.app.WallpaperManager;
-import android.content.ComponentName;
-import android.content.Intent;
 import android.widget.*;
 import java.util.Calendar;
 import java.util.Locale;
@@ -30,9 +27,18 @@ public class MainActivity extends Activity {
         "Minimal", "Digital", "Italic Sport", "Vintage", "Sharp", "Clean"
     };
     private final String[] dateNames = {"Distressed", "Bold Sans", "Condensed"};
+    private long lastPuzzleChange = System.currentTimeMillis();
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
-            if (preview != null) preview.invalidate();
+            long now = System.currentTimeMillis();
+            int interval = Math.max(1, Math.min(30, prefs.getInt("cycleMinutes", 2)));
+            if (puzzle == null || now - lastPuzzleChange >= interval * 60_000L) {
+                Calendar c = Calendar.getInstance();
+                puzzle = Puzzle.make(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false, lastKind, random);
+                lastKind = puzzle.kind;
+                lastPuzzleChange = now;
+                refresh();
+            } else if (preview != null) preview.invalidate();
             handler.postDelayed(this, 1000);
         }
     };
@@ -100,18 +106,10 @@ public class MainActivity extends Activity {
         puzzleHint.setTextColor(Color.WHITE);
         puzzleHint.setGravity(Gravity.CENTER);
         root.addView(puzzleHint, new LinearLayout.LayoutParams(-1, dp(34)));
-        Button lockScreen = button("Set clock on Lock Screen");
-        lockScreen.setOnClickListener(v -> {
-            try {
-                Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
-                intent.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
-                    new ComponentName(MainActivity.this, PuzzleWallpaperService.class));
-                startActivity(intent);
-            } catch (Exception e) {
-                Toast.makeText(MainActivity.this, "Choose PuzzleClock in Wallpaper settings", Toast.LENGTH_LONG).show();
-            }
-        });
-        root.addView(lockScreen, new LinearLayout.LayoutParams(-1, dp(48)));
+        TextView lockNote = label("A clock overlay that preserves your personal wallpaper is not supported by this method. This version will not replace your wallpaper.", 11);
+        lockNote.setTextColor(Color.rgb(230, 190, 130));
+        lockNote.setPadding(0, dp(8), 0, dp(8));
+        root.addView(lockNote, new LinearLayout.LayoutParams(-1, -2));
 
         Button interval = button("Puzzle change interval: " + prefs.getInt("cycleMinutes", 2) + " min");
         interval.setOnClickListener(v -> {
@@ -204,7 +202,7 @@ public class MainActivity extends Activity {
         });
         root.addView(reset, new LinearLayout.LayoutParams(-1, dp(44)));
 
-        TextView note = label("12-hour time • No AM/PM • Transparent clock artwork • No wallpaper feature", 10);
+        TextView note = label("12-hour time • No AM/PM • Transparent clock artwork • Auto puzzle in preview", 10);
         note.setPadding(0, dp(8), 0, 0);
         root.addView(note);
         setContentView(scroll);

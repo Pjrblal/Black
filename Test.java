@@ -16,7 +16,8 @@ public class Test {
                 String[] factors = p.minute.split("×");
                 return Integer.parseInt(factors[0]) * Integer.parseInt(factors[1]);
             case 4:
-                shown = (int) Math.pow(Integer.parseInt(p.minute), Integer.parseInt(p.power));
+                shown = p.power.isEmpty() ? Integer.parseInt(p.minute)
+                        : (int) Math.pow(Integer.parseInt(p.minute), Integer.parseInt(p.power));
                 if (!p.tail.isEmpty()) shown += Integer.parseInt(p.tail.substring(1));
                 return shown;
             default:

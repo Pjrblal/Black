@@ -113,8 +113,8 @@ public class MainActivity extends Activity {
 
         Button interval = button("Puzzle change interval: " + prefs.getInt("cycleMinutes", 2) + " min");
         interval.setOnClickListener(v -> {
-            final int[] values = {2, 3, 5, 10};
-            final String[] labels = {"Every 2 minutes", "Every 3 minutes", "Every 5 minutes", "Every 10 minutes"};
+            final int[] values = {1, 2, 3, 5, 10};
+            final String[] labels = {"Every 1 minute", "Every 2 minutes", "Every 3 minutes", "Every 5 minutes", "Every 10 minutes"};
             new android.app.AlertDialog.Builder(MainActivity.this)
                 .setTitle("Automatic puzzle change")
                 .setItems(labels, (dialog, which) -> {

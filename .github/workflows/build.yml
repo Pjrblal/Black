@@ -2,7 +2,9 @@ name: Build PuzzleClock APK
 on:
   push:
     paths:
-      - 'PuzzleClock.zip'
+      - 'app/**'
+      - 'settings.gradle'
+      - 'Test.java'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 permissions:
@@ -19,8 +21,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
-      - name: Unpack Android project
-        run: unzip -o PuzzleClock.zip
       - name: Run puzzle tests
         run: javac -d /tmp/t app/src/main/java/c/puzzle/Puzzle.java Test.java && java -cp /tmp/t Test
       - name: Build debug APK

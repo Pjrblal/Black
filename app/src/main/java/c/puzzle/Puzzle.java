@@ -1,10 +1,10 @@
 package c.puzzle;
 import java.util.*;
 
-/** One way of writing a time: hour : minute^power tail */
+/** Puzzle representations of the current minute. */
 public class Puzzle {
     public final String hour, minute, power, tail;
-    public final int kind; // 0 plain, 1 add, 2 subtract, 3 borrowed hour, 4 power
+    public final int kind; // 0 plain, 1 addition, 2 subtraction, 3 multiplication, 4 power
     Puzzle(int kind, String h, String m, String p, String t) {
         this.kind = kind; hour = h; minute = m; power = p; tail = t;
     }
@@ -16,18 +16,42 @@ public class Puzzle {
         String hh = hour(h, is24);
         List<Puzzle> all = new ArrayList<>();
         all.add(new Puzzle(0, hh, two(m), "", ""));
-        int[] steps = {5, 10, 15, 20, 30};
-        List<Puzzle> add = new ArrayList<>(), sub = new ArrayList<>();
+        // Addition: (minute - k) + k
+        int[] steps = {1, 2, 3, 5, 10, 15, 20, 30};
         for (int k : steps) {
-            if (m - k >= 0) add.add(new Puzzle(1, hh, two(m - k), "", "+" + k));
-            if (m + k <= 95) sub.add(new Puzzle(2, hh, two(m + k), "", "\u2212" + k));
+            if (m - k >= 0) all.add(new Puzzle(1, hh, String.valueOf(m - k), "", "+" + k));
         }
-        if (!add.isEmpty()) all.add(add.get(r.nextInt(add.size())));
-        if (!sub.isEmpty()) all.add(sub.get(r.nextInt(sub.size())));
-        if (m + 60 <= 95) all.add(new Puzzle(3, hour((h + 23) % 24, is24), two(m + 60), "", ""));
-        for (int b = 2; b <= 7; b++)
-            for (int e = 2, v = b * b; v <= 59; e++, v *= b)
-                if (v == m) all.add(new Puzzle(4, hh, "" + b, "" + e, ""));
+        // Subtraction: (minute + k) - k
+        for (int k : steps) {
+            if (m + k <= 59) all.add(new Puzzle(2, hh, String.valueOf(m + k), "", "\u2212" + k));
+        }
+        // Multiplication: use a non-trivial factor pair when available; otherwise use 1 x minute.
+        int a = 1, b = m;
+        for (int f = 2; f <= Math.sqrt(Math.max(1, m)); f++) {
+            if (m > 1 && m % f == 0) { a = f; b = m / f; break; }
+        }
+        all.add(new Puzzle(3, hh, (m == 0 ? "0\u00d71" : a + "\u00d7" + b), "", ""));
+        // Power representation for every minute: base^exponent, plus remainder when needed.
+        int base = 2, exponent = 1, best = 1;
+        for (int candidateBase = 2; candidateBase <= 7; candidateBase++) {
+            int value = candidateBase;
+            int exp = 1;
+            while (value <= Math.max(1, m)) {
+                if (value <= m && value > best) {
+                    best = value; base = candidateBase; exponent = exp;
+                }
+                if (value > 59 / candidateBase) break;
+                value *= candidateBase;
+                exp++;
+            }
+        }
+        if (m <= 1) {
+            all.add(new Puzzle(4, hh, String.valueOf(m), "", ""));
+        } else {
+            String remainder = m - best == 0 ? "" : "+" + (m - best);
+            all.add(new Puzzle(4, hh, String.valueOf(base), String.valueOf(exponent), remainder));
+        }
+        // Avoid repeating the same representation family on consecutive changes.
         if (all.size() > 1) all.removeIf(p -> p.kind == lastKind);
         return all.get(r.nextInt(all.size()));
     }

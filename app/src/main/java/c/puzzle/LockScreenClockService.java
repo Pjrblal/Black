@@ -6,6 +6,11 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.app.KeyguardManager;
+import android.os.PowerManager;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -32,6 +37,10 @@ public class LockScreenClockService extends Service {
     private final Handler handler = new Handler();
     private WindowManager windowManager;
     private ClockView clockView;
+    private KeyguardManager keyguardManager;
+    private PowerManager powerManager;
+    private BroadcastReceiver screenReceiver;
+    private boolean receiverRegistered;
     private boolean added;
     private int lastMinute = -1;
     private int lastHour = -1;
@@ -41,7 +50,8 @@ public class LockScreenClockService extends Service {
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            if (!added || clockView == null) return;
+            syncOverlayVisibility();
+            if (added && clockView != null) {
             Calendar now = Calendar.getInstance();
             int minute = now.get(Calendar.MINUTE);
             int hour24 = now.get(Calendar.HOUR_OF_DAY);
@@ -56,6 +66,7 @@ public class LockScreenClockService extends Service {
                 lastBucket = bucket;
             }
             clockView.invalidate();
+            }
             handler.postDelayed(this, 1000L);
         }
     };
@@ -63,7 +74,29 @@ public class LockScreenClockService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        keyguardManager = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        powerManager = (PowerManager) getSystemService(POWER_SERVICE);
         createNotificationChannel();
+        screenReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                String action = intent == null ? null : intent.getAction();
+                if (Intent.ACTION_SCREEN_OFF.equals(action)) {
+                    removeClockView();
+                } else {
+                    syncOverlayVisibility();
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_USER_PRESENT);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(screenReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(screenReceiver, filter);
+        }
+        receiverRegistered = true;
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -73,10 +106,32 @@ public class LockScreenClockService extends Service {
             return START_NOT_STICKY;
         }
         startForeground(NOTIFICATION_ID, makeNotification());
-        if (!added) addClockView();
+        syncOverlayVisibility();
         handler.removeCallbacks(tick);
         handler.post(tick);
         return START_STICKY;
+    }
+
+    /**
+     * Never show the clock over ordinary apps. The overlay exists only while the display is
+     * interactive and Android reports the keyguard as locked.
+     */
+    private void syncOverlayVisibility() {
+        boolean screenOn = powerManager != null && powerManager.isInteractive();
+        boolean locked = keyguardManager != null && keyguardManager.isKeyguardLocked();
+        if (screenOn && locked) {
+            if (!added) addClockView();
+        } else {
+            removeClockView();
+        }
+    }
+
+    private void removeClockView() {
+        if (added && windowManager != null && clockView != null) {
+            try { windowManager.removeView(clockView); } catch (RuntimeException ignored) {}
+        }
+        added = false;
+        clockView = null;
     }
 
     private void addClockView() {
@@ -139,11 +194,11 @@ public class LockScreenClockService extends Service {
 
     @Override public void onDestroy() {
         handler.removeCallbacks(tick);
-        if (added && windowManager != null && clockView != null) {
-            try { windowManager.removeView(clockView); } catch (RuntimeException ignored) {}
+        removeClockView();
+        if (receiverRegistered && screenReceiver != null) {
+            try { unregisterReceiver(screenReceiver); } catch (RuntimeException ignored) {}
+            receiverRegistered = false;
         }
-        added = false;
-        clockView = null;
         super.onDestroy();
     }
 

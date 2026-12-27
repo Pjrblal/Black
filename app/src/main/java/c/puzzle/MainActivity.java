@@ -166,6 +166,14 @@ public class MainActivity extends Activity {
         overlayNote.setPadding(0, dp(5), 0, dp(8));
         root.addView(overlayNote);
 
+        Button lockStarGuide = button("Try adding PuzzleClock to LockStar");
+        lockStarGuide.setOnClickListener(v -> new android.app.AlertDialog.Builder(MainActivity.this)
+                .setTitle("PuzzleClock on the lock screen")
+                .setMessage("1. Open Good Lock and choose LockStar.\\n\\n2. Enable Lock screen editing.\\n\\n3. Look for Widgets / Add widget and select PuzzleClock if it appears.\\n\\n4. Save the layout and lock the phone to test it.\\n\\nIf PuzzleClock is not listed, this One UI version is not exposing third-party widgets there. The transparent overlay option is a separate fallback and may be blocked by Samsung. Your wallpaper is not changed by either method.")
+                .setPositiveButton("OK", null)
+                .show());
+        root.addView(lockStarGuide, new LinearLayout.LayoutParams(-1, dp(44)));
+
         root.addView(label("CHANGE CLOCK STYLE", 14));
         selectedLabel = label("", 11);
         root.addView(selectedLabel);

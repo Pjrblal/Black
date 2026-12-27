@@ -86,7 +86,7 @@ public class PuzzleClockWidget extends AppWidgetProvider {
             paint.setTypeface(face); paint.setTextSize(size * .34f); paint.setTextAlign(Paint.Align.LEFT);
             paint.setStyle(Paint.Style.FILL); paint.setColor(Color.WHITE);
             float bw = paint.measureText(puzzle.minute);
-            canvas.drawText(puzzle.power, center + bw * .52f, 275f - size * .48f, paint);
+            canvas.drawText(puzzle.power, center + bw * .52f + 22f, 275f - size * .48f, paint);
         }
         if (puzzle.tail != null && !puzzle.tail.isEmpty()) {
             paint.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));

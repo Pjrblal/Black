@@ -322,8 +322,19 @@ public class MainActivity extends Activity {
 
     @Override protected void onPostResume() {
         super.onPostResume();
-        if (prefs != null && prefs.getBoolean("overlayEnabled", false)
-                && android.provider.Settings.canDrawOverlays(this)) startLockOverlay();
+        if (prefs != null) {
+            if (android.os.Build.VERSION.SDK_INT < 31) {
+                PuzzleClockWidget.scheduleNextMinute(this);
+            } else {
+                android.app.AlarmManager alarms = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                if (alarms != null && alarms.canScheduleExactAlarms()) {
+                    PuzzleClockWidget.scheduleNextMinute(this);
+                    PuzzleClockWidget.updateAll(this);
+                }
+            }
+            if (prefs.getBoolean("overlayEnabled", false)
+                    && android.provider.Settings.canDrawOverlays(this)) startLockOverlay();
+        }
     }
 
     private void refresh() {

@@ -43,6 +43,7 @@ public class LockScreenClockService extends Service {
     private boolean receiverRegistered;
     private boolean added;
     private int lastMinute = -1;
+    private int lastWidgetMinute = -1;
     private int lastHour = -1;
     private long lastBucket = -1;
     private Puzzle puzzle;
@@ -51,9 +52,13 @@ public class LockScreenClockService extends Service {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             syncOverlayVisibility();
-            if (added && clockView != null) {
             Calendar now = Calendar.getInstance();
             int minute = now.get(Calendar.MINUTE);
+            if (minute != lastWidgetMinute) {
+                lastWidgetMinute = minute;
+                PuzzleClockWidget.updateAll(LockScreenClockService.this);
+            }
+            if (added && clockView != null) {
             int hour24 = now.get(Calendar.HOUR_OF_DAY);
             int interval = Math.max(1, Math.min(10,
                     getSharedPreferences("clock", MODE_PRIVATE).getInt("cycleMinutes", 2)));

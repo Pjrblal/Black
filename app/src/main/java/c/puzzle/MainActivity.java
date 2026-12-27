@@ -136,6 +136,33 @@ public class MainActivity extends Activity {
         });
         root.addView(interval, new LinearLayout.LayoutParams(-1, dp(44)));
 
+        Button preciseUpdates = button("Enable precise minute updates");
+        preciseUpdates.setOnClickListener(v -> {
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                android.app.AlarmManager alarms = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                if (alarms != null && !alarms.canScheduleExactAlarms()) {
+                    try {
+                        startActivity(new android.content.Intent(
+                                android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                android.net.Uri.parse("package:" + getPackageName())));
+                    } catch (Exception ex) {
+                        startActivity(new android.content.Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.parse("package:" + getPackageName())));
+                    }
+                } else {
+                    PuzzleClockWidget.scheduleNextMinute(MainActivity.this);
+                    PuzzleClockWidget.updateAll(MainActivity.this);
+                    Toast.makeText(MainActivity.this, "Minute-aligned updates enabled", Toast.LENGTH_SHORT).show();
+                }
+            } else {
+                PuzzleClockWidget.scheduleNextMinute(MainActivity.this);
+                PuzzleClockWidget.updateAll(MainActivity.this);
+                Toast.makeText(MainActivity.this, "Minute-aligned updates enabled", Toast.LENGTH_SHORT).show();
+            }
+        });
+        root.addView(preciseUpdates, new LinearLayout.LayoutParams(-1, dp(44)));
+
         Button lockOverlay = button(prefs.getBoolean("overlayEnabled", false)
                 ? "Lock-screen clock overlay: ON" : "Enable lock-screen clock overlay");
         lockOverlay.setOnClickListener(v -> {

@@ -64,7 +64,7 @@ public class LockScreenClockService extends Service {
                     getSharedPreferences("clock", MODE_PRIVATE).getInt("cycleMinutes", 2)));
             long bucket = System.currentTimeMillis() / (interval * 60_000L);
             if (puzzle == null || minute != lastMinute || hour24 != lastHour || bucket != lastBucket) {
-                int kind = (int)(bucket % 5L);
+                int kind = (int)(bucket % 6L);
                 puzzle = Puzzle.make(hour24, minute, false, -1, random, kind);
                 lastMinute = minute;
                 lastHour = hour24;

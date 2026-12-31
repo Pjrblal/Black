@@ -37,6 +37,14 @@ public class Puzzle {
             if (m + k <= 120) all.add(new Puzzle(2, hh, String.valueOf(m + k), "", "\u2212" + k));
         }
 
+        // Explicitly include the requested oversized clock numbers whenever they can
+        // be reduced to the real minute with a simple subtraction.
+        for (int target : new int[]{70, 75, 90}) {
+            if (target > m) {
+                all.add(new Puzzle(2, hh, String.valueOf(target), "", "\\u2212" + (target - m)));
+            }
+        }
+
         // Multiplication form (kept as a visible factor pair).
         int a = 1, b = m;
         for (int f = 2; f <= Math.sqrt(Math.max(1, m)); f++) {

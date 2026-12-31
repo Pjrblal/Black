@@ -41,7 +41,7 @@ public class Puzzle {
         // be reduced to the real minute with a simple subtraction.
         for (int target : new int[]{70, 75, 90}) {
             if (target > m) {
-                all.add(new Puzzle(2, hh, String.valueOf(target), "", "\\u2212" + (target - m)));
+                all.add(new Puzzle(2, hh, String.valueOf(target), "", "\u2212" + (target - m)));
             }
         }
 

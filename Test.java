@@ -8,10 +8,12 @@ public class Test {
         switch (p.kind) {
             case 0:
                 return Integer.parseInt(p.minute);
-            case 1: // (minute - k) + k
-                return Integer.parseInt(p.minute) + Integer.parseInt(p.tail.substring(1));
-            case 2: // (minute + k) - k
-                return Integer.parseInt(p.minute) - Integer.parseInt(p.tail.substring(1));
+            case 1:
+            case 2:
+                int amount = Integer.parseInt(p.tail.substring(1));
+                return p.tail.startsWith("+")
+                        ? Integer.parseInt(p.minute) + amount
+                        : Integer.parseInt(p.minute) - amount;
             case 3:
                 String[] factors = p.minute.split("×");
                 return Integer.parseInt(factors[0]) * Integer.parseInt(factors[1]);
@@ -20,6 +22,8 @@ public class Test {
                         : (int) Math.pow(Integer.parseInt(p.minute), Integer.parseInt(p.power));
                 if (!p.tail.isEmpty()) shown += Integer.parseInt(p.tail.substring(1));
                 return shown;
+            case 5:
+                return Integer.parseInt(p.minute) / Integer.parseInt(p.tail.substring(1));
             default:
                 throw new AssertionError("Unknown kind " + p.kind);
         }
@@ -49,7 +53,7 @@ public class Test {
             }
         }
         // Verify that a fixed style can update its displayed expression as the minute changes.
-        for (int kind = 0; kind <= 4; kind++) {
+        for (int kind = 0; kind <= 5; kind++) {
             for (int m = 0; m < 60; m++) {
                 Puzzle p = Puzzle.make(10, m, false, kind, r, kind);
                 if (p.kind != kind || evaluate(p) != m)

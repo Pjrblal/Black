@@ -65,7 +65,7 @@ public class PuzzleClockWidget extends AppWidgetProvider {
         int hour24 = c.get(Calendar.HOUR_OF_DAY);
         int minute = c.get(Calendar.MINUTE);
         // Keep the 12-hour clock and rotate the puzzle math family at every minute.
-        int kind = minute % 5;
+        int kind = minute % 6;
         Puzzle puzzle = Puzzle.make(hour24, minute, false, -1, new Random(), kind);
         int style = Math.max(0, Math.min(19, context.getSharedPreferences("clock", Context.MODE_PRIVATE)
                 .getInt("clockStyle", 0)));

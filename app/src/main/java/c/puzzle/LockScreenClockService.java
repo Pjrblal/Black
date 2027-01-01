@@ -88,7 +88,10 @@ public class LockScreenClockService extends Service {
                 if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                     removeClockView();
                 } else {
+                    // Re-sync immediately on screen-on/unlock; do not wait for an old delayed tick.
                     syncOverlayVisibility();
+                    handler.removeCallbacks(tick);
+                    handler.post(tick);
                 }
             }
         };

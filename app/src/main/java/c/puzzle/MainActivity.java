@@ -323,13 +323,33 @@ public class MainActivity extends Activity {
     @Override protected void onPostResume() {
         super.onPostResume();
         if (prefs != null) {
-            if (android.os.Build.VERSION.SDK_INT < 31) {
-                PuzzleClockWidget.scheduleNextMinute(this);
-            } else {
-                android.app.AlarmManager alarms = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
-                if (alarms != null && alarms.canScheduleExactAlarms()) {
-                    PuzzleClockWidget.scheduleNextMinute(this);
-                    PuzzleClockWidget.updateAll(this);
+            // Always refresh immediately when the app returns to the foreground.
+            // Exact alarms are preferred, but keep a best-effort inexact alarm scheduled too.
+            PuzzleClockWidget.updateAll(this);
+            PuzzleClockWidget.scheduleNextMinute(this);
+
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                android.app.AlarmManager alarms =
+                        (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                boolean exactAllowed = alarms != null && alarms.canScheduleExactAlarms();
+                if (!exactAllowed && !prefs.getBoolean("exactAlarmHelpShown", false)) {
+                    prefs.edit().putBoolean("exactAlarmHelpShown", true).apply();
+                    new android.app.AlertDialog.Builder(this)
+                            .setTitle("Keep the clock updating")
+                            .setMessage("Android may delay minute updates while the phone is idle unless exact alarms are allowed. Tap Enable to open the system setting, then allow alarms for PuzzleClock.")
+                            .setPositiveButton("Enable", (dialog, which) -> {
+                                try {
+                                    startActivity(new android.content.Intent(
+                                            android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                            android.net.Uri.parse("package:" + getPackageName())));
+                                } catch (Exception ex) {
+                                    startActivity(new android.content.Intent(
+                                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            android.net.Uri.parse("package:" + getPackageName())));
+                                }
+                            })
+                            .setNegativeButton("Later", null)
+                            .show();
                 }
             }
             if (prefs.getBoolean("overlayEnabled", false)
